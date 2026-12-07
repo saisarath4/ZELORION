@@ -1,0 +1,325 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile with PII isolated to owner only",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 200 },
+        "photoURL": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "activeOrgId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "activeOrgId", "createdAt", "updatedAt"]
+    },
+    "UserWorkspaceLink": {
+      "title": "UserWorkspaceLink",
+      "description": "Pointer to an organization workspace accessible to the user",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orgName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["owner", "admin", "member"] },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "orgName", "role", "joinedAt"]
+    },
+    "Organization": {
+      "title": "Organization",
+      "description": "Isolated company tenant workspace",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "currency": { "type": "string", "enum": ["USD", "EUR", "GBP"] },
+        "fiscalStart": { "type": "string", "enum": ["January", "April", "July", "October"] },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "seeded": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "currency", "fiscalStart", "ownerId", "seeded", "createdAt", "updatedAt"]
+    },
+    "OrgMember": {
+      "title": "OrgMember",
+      "description": "Organization RBAC membership record",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 200 },
+        "role": { "type": "string", "enum": ["owner", "admin", "member"] },
+        "inviteId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "role", "createdAt"]
+    },
+    "OrgInvite": {
+      "title": "OrgInvite",
+      "description": "Single-use shareable workspace invitation token (zero PII)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orgName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["admin", "member"] },
+        "label": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdByName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "revoked"] },
+        "acceptedByUid": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "orgId",
+        "orgName",
+        "role",
+        "label",
+        "createdByUid",
+        "createdByName",
+        "status",
+        "acceptedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Cross-functional enterprise initiative",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "department": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "lead": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "progress": { "type": "number" },
+        "budgetUsed": { "type": "number" },
+        "budgetTotal": { "type": "number" },
+        "deadline": { "type": "string", "minLength": 4, "maxLength": 30 },
+        "status": { "type": "string", "enum": ["On Track", "At Risk", "Completed", "Review"] },
+        "deliverablesDone": { "type": "number" },
+        "deliverablesTotal": { "type": "number" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "code",
+        "name",
+        "department",
+        "lead",
+        "progress",
+        "budgetUsed",
+        "budgetTotal",
+        "deadline",
+        "status",
+        "deliverablesDone",
+        "deliverablesTotal",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Deal": {
+      "title": "Deal",
+      "description": "CRM enterprise sales opportunity",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "account": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "contact": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "stage": { "type": "string", "enum": ["Discovery", "Evaluation", "Proposal", "Negotiation", "Closed Won"] },
+        "value": { "type": "number" },
+        "probability": { "type": "number" },
+        "owner": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "region": { "type": "string", "enum": ["North America", "EMEA", "APAC", "LATAM"] },
+        "closeDate": { "type": "string", "minLength": 4, "maxLength": 30 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "code",
+        "account",
+        "contact",
+        "stage",
+        "value",
+        "probability",
+        "owner",
+        "region",
+        "closeDate",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ErpOrder": {
+      "title": "ErpOrder",
+      "description": "ERP procurement, intercompany, or fulfillment order",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "counterparty": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "type": { "type": "string", "enum": ["Procurement", "Intercompany", "Fulfillment"] },
+        "region": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "amount": { "type": "number" },
+        "status": { "type": "string", "enum": ["Cleared", "In Transit", "Customs Hold", "Approved"] },
+        "eta": { "type": "string", "minLength": 4, "maxLength": 30 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "counterparty", "type", "region", "amount", "status", "eta", "ownerId", "createdAt", "updatedAt"]
+    },
+    "Employee": {
+      "title": "Employee",
+      "description": "HRMS workforce directory entry",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "department": { "type": "string", "enum": ["Engineering", "Revenue", "Operations", "Finance", "Product"] },
+        "location": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "status": { "type": "string", "enum": ["Active", "Remote", "On Leave"] },
+        "utilization": { "type": "number" },
+        "tenureYears": { "type": "number" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "name", "role", "department", "location", "status", "utilization", "tenureYears", "ownerId", "createdAt", "updatedAt"]
+    },
+    "Invoice": {
+      "title": "Invoice",
+      "description": "Accounting ledger invoice",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "entity": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "amount": { "type": "number" },
+        "status": { "type": "string", "enum": ["Paid", "Pending", "Overdue", "Scheduled"] },
+        "dueDate": { "type": "string", "minLength": 4, "maxLength": 30 },
+        "issuedDate": { "type": "string", "minLength": 4, "maxLength": 30 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "entity", "category", "amount", "status", "dueDate", "issuedDate", "ownerId", "createdAt", "updatedAt"]
+    },
+    "InventorySku": {
+      "title": "InventorySku",
+      "description": "Warehouse inventory SKU item",
+      "type": "object",
+      "properties": {
+        "sku": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "warehouse": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "onHand": { "type": "number" },
+        "reserved": { "type": "number" },
+        "reorderPoint": { "type": "number" },
+        "unitCost": { "type": "number" },
+        "status": { "type": "string", "enum": ["Optimal", "Low Stock", "Reorder Required"] },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sku", "name", "category", "warehouse", "onHand", "reserved", "reorderPoint", "unitCost", "status", "ownerId", "createdAt", "updatedAt"]
+    },
+    "Campaign": {
+      "title": "Campaign",
+      "description": "Marketing attribution campaign",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "channel": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "spend": { "type": "number" },
+        "attributedPipeline": { "type": "number" },
+        "leads": { "type": "number" },
+        "conversionRate": { "type": "number" },
+        "status": { "type": "string", "enum": ["Active", "Optimizing", "Scheduled"] },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "name", "channel", "spend", "attributedPipeline", "leads", "conversionRate", "status", "ownerId", "createdAt", "updatedAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Workspace operational activity audit record",
+      "type": "object",
+      "properties": {
+        "module": { "type": "string", "enum": ["crm", "erp", "hrms", "accounting", "inventory", "projects", "marketing", "analytics"] },
+        "actor": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "action": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "target": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "metric": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["module", "actor", "action", "target", "metric", "ownerId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated user profile (owner-only PII)"
+    },
+    "/users/{userId}/workspaces/{orgId}": {
+      "schema": { "$ref": "#/entities/UserWorkspaceLink" },
+      "description": "User's accessible organization workspace pointers"
+    },
+    "/organizations/{orgId}": {
+      "schema": { "$ref": "#/entities/Organization" },
+      "description": "Isolated enterprise tenant workspace root"
+    },
+    "/organizations/{orgId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/OrgMember" },
+      "description": "Organization RBAC membership records"
+    },
+    "/organizations/{orgId}/invites/{inviteId}": {
+      "schema": { "$ref": "#/entities/OrgInvite" },
+      "description": "Single-use shareable workspace invitation tokens"
+    },
+    "/organizations/{orgId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Organization projects and deliverables"
+    },
+    "/organizations/{orgId}/deals/{dealId}": {
+      "schema": { "$ref": "#/entities/Deal" },
+      "description": "Organization CRM deals and pipeline"
+    },
+    "/organizations/{orgId}/erpOrders/{orderId}": {
+      "schema": { "$ref": "#/entities/ErpOrder" },
+      "description": "Organization ERP purchase and fulfillment orders"
+    },
+    "/organizations/{orgId}/employees/{employeeId}": {
+      "schema": { "$ref": "#/entities/Employee" },
+      "description": "Organization HRMS directory"
+    },
+    "/organizations/{orgId}/invoices/{invoiceId}": {
+      "schema": { "$ref": "#/entities/Invoice" },
+      "description": "Organization accounting invoices"
+    },
+    "/organizations/{orgId}/inventory/{skuId}": {
+      "schema": { "$ref": "#/entities/InventorySku" },
+      "description": "Organization warehouse inventory SKUs"
+    },
+    "/organizations/{orgId}/campaigns/{campaignId}": {
+      "schema": { "$ref": "#/entities/Campaign" },
+      "description": "Organization marketing campaigns"
+    },
+    "/organizations/{orgId}/activities/{activityId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Organization audit activity feed"
+    }
+  }
+}

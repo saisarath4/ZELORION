@@ -1,0 +1,6 @@
+{
+  "name": "ZELORION",
+  "description": "One World. Every Workflow. Global enterprise SaaS business platform prototype unifying CRM, ERP, HRMS, Accounting, Inventory, Projects, Marketing, and Analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
